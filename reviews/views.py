@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -21,6 +22,7 @@ def ticket_create(request):
             ticket = form.save(commit=False)
             ticket.user = request.user
             ticket.save()
+            messages.success(request, 'Votre ticket a été publié.')
             return redirect('flux')
     else:
         form = TicketForm()
@@ -38,9 +40,25 @@ def ticket_update(request, ticket_id):
         form = TicketForm(request.POST, request.FILES, instance=ticket)
         if form.is_valid():
             form.save()
+            messages.success(request, 'Votre ticket a été modifié.')
             return redirect('flux')
     else:
         form = TicketForm(instance=ticket)
 
     context = {'form': form, 'page_title': 'Modifier votre ticket', 'ticket': ticket}
     return render(request, 'reviews/ticket_form.html', context)
+
+
+@login_required
+def ticket_delete(request, ticket_id):
+    """Supprime un ticket de l'utilisateur connecté après confirmation."""
+    ticket = get_object_or_404(Ticket, id=ticket_id, user=request.user)
+
+    if request.method == 'POST':
+        if ticket.image:
+            ticket.image.delete(save=False)
+        ticket.delete()
+        messages.success(request, 'Votre ticket a été supprimé.')
+        return redirect('flux')
+
+    return render(request, 'reviews/ticket_confirm_delete.html', {'ticket': ticket})
