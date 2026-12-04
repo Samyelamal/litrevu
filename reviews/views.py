@@ -2,15 +2,20 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from reviews.forms import TicketForm
-from reviews.models import Ticket
+from reviews.forms import ReviewForm, TicketForm
+from reviews.models import Review, Ticket
 
 
 @login_required
 def flux(request):
     """Affiche le flux de l'utilisateur connecté."""
     tickets = Ticket.objects.filter(user=request.user).order_by('-time_created')
-    return render(request, 'flux.html', {'tickets': tickets})
+    reviews = (
+        Review.objects.filter(user=request.user)
+        .select_related('ticket')
+        .order_by('-time_created')
+    )
+    return render(request, 'flux.html', {'tickets': tickets, 'reviews': reviews})
 
 
 @login_required
@@ -62,3 +67,29 @@ def ticket_delete(request, ticket_id):
         return redirect('flux')
 
     return render(request, 'reviews/ticket_confirm_delete.html', {'ticket': ticket})
+
+
+@login_required
+def review_create(request, ticket_id):
+    """Publie une critique en réponse à un ticket."""
+    ticket = get_object_or_404(Ticket, id=ticket_id)
+
+    # Un ticket ne peut recevoir qu'une seule critique.
+    if ticket.review_set.exists():
+        messages.error(request, 'Ce ticket a déjà reçu une critique.')
+        return redirect('flux')
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.ticket = ticket
+            review.user = request.user
+            review.save()
+            messages.success(request, 'Votre critique a été publiée.')
+            return redirect('flux')
+    else:
+        form = ReviewForm()
+
+    context = {'form': form, 'ticket': ticket, 'page_title': 'Créer une critique'}
+    return render(request, 'reviews/review_form.html', context)

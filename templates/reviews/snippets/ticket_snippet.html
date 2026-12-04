@@ -1,0 +1,13 @@
+<article class="ticket">
+    <p class="post-entete">
+        {% if ticket.user == user %}Vous avez{% else %}{{ ticket.user.username }} a{% endif %} demandé une critique
+        <time datetime="{{ ticket.time_created|date:'c' }}">{{ ticket.time_created|date:"H:i, j F Y" }}</time>
+    </p>
+    <h3>{{ ticket.title }}</h3>
+    {% if ticket.description %}
+        <p>{{ ticket.description }}</p>
+    {% endif %}
+    {% if ticket.image %}
+        <img src="{{ ticket.image.url }}" alt="Image du ticket {{ ticket.title }}" class="ticket-image">
+    {% endif %}
+</article>
