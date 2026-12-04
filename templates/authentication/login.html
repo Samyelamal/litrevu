@@ -3,7 +3,7 @@
 {% block title %}Connexion{% endblock %}
 
 {% block content %}
-    <h1>Bienvenue sur LITRevu</h1>
+    <h1 class="sr-only">Bienvenue sur LITRevu</h1>
 
     <div class="accueil">
         <section class="accueil-inscription" aria-labelledby="titre-inscription">
@@ -13,13 +13,15 @@
 
         <section class="accueil-connexion" aria-labelledby="titre-connexion">
             <h2 id="titre-connexion">Connectez-vous</h2>
-            <form method="post" novalidate>
+            <form method="post" novalidate class="formulaire">
                 {% csrf_token %}
                 {% if form.non_field_errors %}
                     <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
                 {% endif %}
-                {{ form.as_div }}
-                <button type="submit" class="bouton">Se connecter</button>
+                {% include "authentication/fields.html" %}
+                <div class="actions">
+                    <button type="submit" class="bouton">Se connecter</button>
+                </div>
             </form>
         </section>
     </div>

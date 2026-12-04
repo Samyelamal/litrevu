@@ -5,13 +5,14 @@
 {% block content %}
     <h1>{{ page_title }}</h1>
 
-    {% if ticket.image %}
-        <img src="{{ ticket.image.url }}" alt="Image actuelle du ticket {{ ticket.title }}" class="ticket-image">
-    {% endif %}
-
-    <form method="post" enctype="multipart/form-data" novalidate class="formulaire">
+    <form method="post" enctype="multipart/form-data" novalidate class="formulaire formulaire-large">
         {% csrf_token %}
+        {% if ticket.image %}
+            <img src="{{ ticket.image.url }}" alt="Image actuelle du ticket {{ ticket.title }}" class="post-image">
+        {% endif %}
         {{ form.as_div }}
-        <button type="submit" class="bouton">Envoyer</button>
+        <div class="actions">
+            <button type="submit" class="bouton">Envoyer</button>
+        </div>
     </form>
 {% endblock %}

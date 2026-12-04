@@ -3,38 +3,19 @@
 {% block title %}Flux{% endblock %}
 
 {% block content %}
-    <h1>Flux</h1>
-    <p>Bienvenue {{ user.username }}.</p>
+    <h1 class="sr-only">Flux</h1>
 
-    <a href="{% url 'ticket_create' %}" class="bouton">Demander une critique</a>
+    <div class="flux-actions">
+        <a href="{% url 'ticket_create' %}" class="bouton bouton-large">Demander une critique</a>
+    </div>
 
-    <h2>Vos tickets</h2>
-    {% for ticket in tickets %}
-        <div class="post">
-            {% include "reviews/snippets/ticket_snippet.html" %}
-            <div class="actions">
-                {% if not ticket.review_set.exists %}
-                    <a href="{% url 'review_create' ticket.id %}" class="bouton">Créer une critique<span class="sr-only"> pour le ticket {{ ticket.title }}</span></a>
-                {% endif %}
-                <a href="{% url 'ticket_update' ticket.id %}">Modifier<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
-                <a href="{% url 'ticket_delete' ticket.id %}">Supprimer<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
-            </div>
-        </div>
+    {% for post in posts %}
+        {% if post.content_type == 'TICKET' %}
+            {% include "reviews/snippets/ticket_snippet.html" with ticket=post actions=True %}
+        {% elif post.content_type == 'REVIEW' %}
+            {% include "reviews/snippets/review_snippet.html" with review=post %}
+        {% endif %}
     {% empty %}
-        <p>Vous n'avez publié aucun ticket.</p>
-    {% endfor %}
-
-    <h2>Vos critiques</h2>
-    {% for review in reviews %}
-        <article class="post">
-            <h3>{{ review.headline }}</h3>
-            <p>Note : {{ review.rating }} sur 5</p>
-            {% if review.body %}
-                <p>{{ review.body }}</p>
-            {% endif %}
-            <p>En réponse au ticket « {{ review.ticket.title }} »</p>
-        </article>
-    {% empty %}
-        <p>Vous n'avez publié aucune critique.</p>
+        <p class="vide">Aucune publication pour le moment.</p>
     {% endfor %}
 {% endblock %}

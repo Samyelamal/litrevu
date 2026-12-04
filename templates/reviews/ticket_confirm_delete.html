@@ -5,14 +5,16 @@
 {% block content %}
     <h1>Supprimer un ticket</h1>
 
-    <p>Voulez-vous vraiment supprimer le ticket « {{ ticket.title }} » ?</p>
-    <p>Les critiques publiées en réponse seront aussi supprimées. Cette action est définitive.</p>
+    <div class="post">
+        <p>Voulez-vous vraiment supprimer le ticket « {{ ticket.title }} » ?</p>
+        <p>Les critiques publiées en réponse seront aussi supprimées. Cette action est définitive.</p>
 
-    <form method="post">
-        {% csrf_token %}
-        <div class="actions">
-            <a href="{% url 'flux' %}" class="bouton bouton-secondaire">Annuler</a>
-            <button type="submit" class="bouton">Supprimer</button>
-        </div>
-    </form>
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <a href="{% url 'flux' %}" class="bouton">Annuler</a>
+                <button type="submit" class="bouton">Supprimer</button>
+            </div>
+        </form>
+    </div>
 {% endblock %}

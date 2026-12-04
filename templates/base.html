@@ -13,25 +13,27 @@
     <header class="entete">
         <p class="logo">LITRevu</p>
         {% if user.is_authenticated %}
-            <nav aria-label="Navigation principale">
-                <ul class="menu">
-                    <li><a href="{% url 'flux' %}">Flux</a></li>
-                    <li>
-                        <form method="post" action="{% url 'logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="bouton-lien">Se déconnecter</button>
-                        </form>
-                    </li>
-                </ul>
-            </nav>
+            {% with page=request.resolver_match.url_name %}
+                <nav class="navigation" aria-label="Navigation principale">
+                    <ul class="menu">
+                        <li><a href="{% url 'flux' %}"{% if page == 'flux' %} aria-current="page"{% endif %}>Flux</a></li>
+                        <li>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="bouton-lien">Se déconnecter</button>
+                            </form>
+                        </li>
+                    </ul>
+                </nav>
+            {% endwith %}
         {% endif %}
     </header>
 
-    <main id="contenu">
+    <main id="contenu" class="contenu">
         {% if messages %}
             <ul class="messages" role="status">
                 {% for message in messages %}
-                    <li class="message-{{ message.tags }}">{{ message }}</li>
+                    <li class="message message-{{ message.tags }}">{{ message }}</li>
                 {% endfor %}
             </ul>
         {% endif %}

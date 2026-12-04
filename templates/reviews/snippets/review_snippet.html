@@ -1,0 +1,18 @@
+<article class="post">
+    <div class="post-entete">
+        <p>{% if review.user == user %}Vous avez{% else %}{{ review.user.username }} a{% endif %} publié une critique</p>
+        <time datetime="{{ review.time_created|date:'c' }}">{{ review.time_created|date:"H:i, j F Y" }}</time>
+    </div>
+
+    <h2 class="post-titre">
+        {{ review.headline }} -
+        <span class="etoiles" aria-hidden="true">{% for etoile in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}</span>
+        <span class="sr-only">Note : {{ review.rating }} sur 5</span>
+    </h2>
+
+    {% if review.body %}
+        <p>{{ review.body }}</p>
+    {% endif %}
+
+    {% include "reviews/snippets/ticket_snippet.html" with ticket=review.ticket imbrique=True actions=False %}
+</article>

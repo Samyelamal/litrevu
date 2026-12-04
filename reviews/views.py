@@ -1,5 +1,8 @@
+from itertools import chain
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import CharField, Value
 from django.shortcuts import get_object_or_404, redirect, render
 
 from reviews.forms import ReviewForm, TicketForm
@@ -8,14 +11,21 @@ from reviews.models import Review, Ticket
 
 @login_required
 def flux(request):
-    """Affiche le flux de l'utilisateur connecté."""
-    tickets = Ticket.objects.filter(user=request.user).order_by('-time_created')
+    """Affiche les tickets et critiques, du plus récent au plus ancien."""
+    tickets = Ticket.objects.filter(user=request.user).annotate(
+        content_type=Value('TICKET', CharField())
+    )
     reviews = (
         Review.objects.filter(user=request.user)
-        .select_related('ticket')
-        .order_by('-time_created')
+        .select_related('ticket__user')
+        .annotate(content_type=Value('REVIEW', CharField()))
     )
-    return render(request, 'flux.html', {'tickets': tickets, 'reviews': reviews})
+    posts = sorted(
+        chain(tickets, reviews),
+        key=lambda post: post.time_created,
+        reverse=True,
+    )
+    return render(request, 'flux.html', {'posts': posts})
 
 
 @login_required

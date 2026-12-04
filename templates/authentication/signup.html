@@ -3,17 +3,19 @@
 {% block title %}Inscription{% endblock %}
 
 {% block content %}
-    <h1>Inscrivez-vous</h1>
+    <div class="inscription">
+        <h1>Inscrivez-vous</h1>
 
-    <form method="post" novalidate class="formulaire">
-        {% csrf_token %}
-        {% if form.non_field_errors %}
-            <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
-        {% endif %}
-        {{ form.as_div }}
-        <div class="actions">
-            <a href="{% url 'login' %}" class="bouton bouton-secondaire">Retourner</a>
-            <button type="submit" class="bouton">S'inscrire</button>
-        </div>
-    </form>
+        <form method="post" novalidate class="formulaire">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="erreur" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% include "authentication/fields.html" %}
+            <div class="actions">
+                <a href="{% url 'login' %}" class="bouton">Retourner</a>
+                <button type="submit" class="bouton">S'inscrire</button>
+            </div>
+        </form>
+    </div>
 {% endblock %}

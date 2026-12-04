@@ -5,17 +5,21 @@
 {% block content %}
     <h1>{{ page_title }}</h1>
 
-    <section aria-labelledby="titre-ticket">
-        <h2 id="titre-ticket">Vous êtes en train de poster en réponse à</h2>
-        {% include "reviews/snippets/ticket_snippet.html" %}
-    </section>
+    <div class="cadre">
+        <section class="cadre-partie" aria-labelledby="titre-reponse">
+            <p id="titre-reponse" class="cadre-titre">Vous êtes en train de poster en réponse à</p>
+            {% include "reviews/snippets/ticket_snippet.html" with actions=False %}
+        </section>
 
-    <section aria-labelledby="titre-critique">
-        <h2 id="titre-critique">Critique</h2>
-        <form method="post" novalidate class="formulaire">
+        <form method="post" novalidate class="cadre-partie formulaire">
             {% csrf_token %}
-            {{ form.as_div }}
-            <button type="submit" class="bouton">Envoyer</button>
+            <fieldset>
+                <legend class="cadre-titre">Critique</legend>
+                {{ form.as_div }}
+            </fieldset>
+            <div class="actions">
+                <button type="submit" class="bouton">Envoyer</button>
+            </div>
         </form>
-    </section>
+    </div>
 {% endblock %}

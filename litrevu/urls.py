@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.urls import include, path
 
+from authentication.forms import LoginForm
 from authentication.views import signup_view
 
 urlpatterns = [
@@ -12,6 +13,7 @@ urlpatterns = [
         '',
         LoginView.as_view(
             template_name='authentication/login.html',
+            authentication_form=LoginForm,
             redirect_authenticated_user=True,
         ),
         name='login',

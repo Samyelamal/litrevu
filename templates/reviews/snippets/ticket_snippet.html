@@ -1,13 +1,37 @@
-<article class="ticket">
-    <p class="post-entete">
-        {% if ticket.user == user %}Vous avez{% else %}{{ ticket.user.username }} a{% endif %} demandé une critique
+<article class="post{% if imbrique %} post-imbrique{% endif %}">
+    <div class="post-entete">
+        <p>
+            {% if imbrique %}
+                Ticket - {% if ticket.user == user %}Vous{% else %}{{ ticket.user.username }}{% endif %}
+            {% else %}
+                {% if ticket.user == user %}Vous avez{% else %}{{ ticket.user.username }} a{% endif %} demandé une critique
+            {% endif %}
+        </p>
         <time datetime="{{ ticket.time_created|date:'c' }}">{{ ticket.time_created|date:"H:i, j F Y" }}</time>
-    </p>
-    <h3>{{ ticket.title }}</h3>
+    </div>
+
+    {% if imbrique %}
+        <h3 class="post-titre">{{ ticket.title }}</h3>
+    {% else %}
+        <h2 class="post-titre">{{ ticket.title }}</h2>
+    {% endif %}
+
     {% if ticket.description %}
         <p>{{ ticket.description }}</p>
     {% endif %}
     {% if ticket.image %}
-        <img src="{{ ticket.image.url }}" alt="Image du ticket {{ ticket.title }}" class="ticket-image">
+        <img src="{{ ticket.image.url }}" alt="Image du ticket {{ ticket.title }}" class="post-image">
+    {% endif %}
+
+    {% if actions %}
+        <div class="actions">
+            {% if not ticket.review_set.exists %}
+                <a href="{% url 'review_create' ticket.id %}" class="bouton">Créer une critique<span class="sr-only"> pour le ticket {{ ticket.title }}</span></a>
+            {% endif %}
+            {% if ticket.user == user %}
+                <a href="{% url 'ticket_update' ticket.id %}" class="bouton">Modifier<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
+                <a href="{% url 'ticket_delete' ticket.id %}" class="bouton">Supprimer<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
+            {% endif %}
+        </div>
     {% endif %}
 </article>
