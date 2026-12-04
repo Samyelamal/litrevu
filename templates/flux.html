@@ -5,4 +5,6 @@
 {% block content %}
     <h1>Flux</h1>
     <p>Bienvenue {{ user.username }}.</p>
+
+    <a href="{% url 'ticket_create' %}" class="bouton">Demander une critique</a>
 {% endblock %}
