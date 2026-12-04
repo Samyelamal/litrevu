@@ -7,4 +7,15 @@
     <p>Bienvenue {{ user.username }}.</p>
 
     <a href="{% url 'ticket_create' %}" class="bouton">Demander une critique</a>
+
+    <h2>Vos tickets</h2>
+    {% for ticket in tickets %}
+        <article class="post">
+            <h3>{{ ticket.title }}</h3>
+            <p><time datetime="{{ ticket.time_created|date:'c' }}">{{ ticket.time_created|date:"H:i, j F Y" }}</time></p>
+            <a href="{% url 'ticket_update' ticket.id %}">Modifier<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
+        </article>
+    {% empty %}
+        <p>Vous n'avez publié aucun ticket.</p>
+    {% endfor %}
 {% endblock %}

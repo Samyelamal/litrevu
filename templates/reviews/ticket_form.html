@@ -5,6 +5,10 @@
 {% block content %}
     <h1>{{ page_title }}</h1>
 
+    {% if ticket.image %}
+        <img src="{{ ticket.image.url }}" alt="Image actuelle du ticket {{ ticket.title }}" class="ticket-image">
+    {% endif %}
+
     <form method="post" enctype="multipart/form-data" novalidate class="formulaire">
         {% csrf_token %}
         {{ form.as_div }}

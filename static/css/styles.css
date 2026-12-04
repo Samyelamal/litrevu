@@ -8,6 +8,20 @@
     top: 1rem;
 }
 
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.ticket-image {
+    max-width: 200px;
+    height: auto;
+}
+
 .accueil {
     display: grid;
     grid-template-columns: 1fr 1fr;
