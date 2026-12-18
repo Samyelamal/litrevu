@@ -28,9 +28,7 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
 if not SECRET_KEY:
-    raise ImproperlyConfigured(
-        'La variable DJANGO_SECRET_KEY est absente : créez le fichier .env (voir README.md).'
-    )
+    raise ImproperlyConfigured('La variable DJANGO_SECRET_KEY est absente : créez le fichier .env (voir README.md).')
 
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
 

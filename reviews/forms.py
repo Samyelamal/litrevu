@@ -50,6 +50,7 @@ class FollowForm(forms.Form):
         self.fields['username'].widget.attrs['placeholder'] = "Nom d'utilisateur"
 
     def clean_username(self):
+        """Vérifie que l'utilisateur existe et qu'il peut être suivi."""
         username = self.cleaned_data['username'].strip()
         try:
             followed_user = User.objects.get(username=username)

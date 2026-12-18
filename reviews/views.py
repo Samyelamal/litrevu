@@ -36,9 +36,7 @@ def get_users_viewable_reviews(user):
     followed_ids = user.following.values_list('followed_user', flat=True)
     blocked_ids = get_blocked_user_ids(user)
     return (
-        Review.objects.filter(
-            Q(user=user) | Q(user__in=followed_ids) | Q(ticket__user=user)
-        )
+        Review.objects.filter(Q(user=user) | Q(user__in=followed_ids) | Q(ticket__user=user))
         .exclude(user__in=blocked_ids)
         .exclude(ticket__user__in=blocked_ids)
         .select_related('user')
@@ -48,9 +46,7 @@ def get_users_viewable_reviews(user):
 def combine_posts(tickets, reviews):
     """Réunit tickets et critiques dans une liste triée du plus récent au plus ancien."""
     tickets = tickets.annotate(content_type=Value('TICKET', CharField()))
-    reviews = reviews.select_related('ticket__user').annotate(
-        content_type=Value('REVIEW', CharField())
-    )
+    reviews = reviews.select_related('ticket__user').annotate(content_type=Value('REVIEW', CharField()))
     return sorted(
         chain(tickets, reviews),
         key=lambda post: post.time_created,
@@ -226,15 +222,9 @@ def subscriptions(request):
     else:
         form = FollowForm(user=request.user)
 
-    following = (
-        request.user.following.select_related('followed_user')
-        .order_by('followed_user__username')
-    )
+    following = request.user.following.select_related('followed_user').order_by('followed_user__username')
     followers = request.user.followed_by.select_related('user').order_by('user__username')
-    blocked = (
-        request.user.blocking.select_related('blocked_user')
-        .order_by('blocked_user__username')
-    )
+    blocked = request.user.blocking.select_related('blocked_user').order_by('blocked_user__username')
     context = {
         'form': form,
         'following': following,
@@ -267,8 +257,7 @@ def block_user(request, user_id):
     with transaction.atomic():
         UserBlocks.objects.get_or_create(user=request.user, blocked_user=blocked_user)
         UserFollows.objects.filter(
-            Q(user=request.user, followed_user=blocked_user)
-            | Q(user=blocked_user, followed_user=request.user)
+            Q(user=request.user, followed_user=blocked_user) | Q(user=blocked_user, followed_user=request.user)
         ).delete()
     messages.success(request, f'{blocked_user.username} est bloqué.')
     return redirect('subscriptions')

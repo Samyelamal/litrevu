@@ -4,6 +4,8 @@ from django.db import models
 
 
 class Ticket(models.Model):
+    """Demande de critique sur un livre ou un article."""
+
     title = models.CharField(max_length=128)
     description = models.TextField(max_length=2048, blank=True)
     user = models.ForeignKey(
@@ -18,7 +20,10 @@ class Ticket(models.Model):
 
 
 class Review(models.Model):
+    """Critique publiée en réponse à un ticket."""
+
     ticket = models.ForeignKey(to=Ticket, on_delete=models.CASCADE)
+    # Note de 0 à 5 ; le max_length du schéma est ignoré par Django sur un entier.
     rating = models.PositiveSmallIntegerField(
         validators=[MinValueValidator(0), MaxValueValidator(5)],
     )
@@ -35,11 +40,15 @@ class Review(models.Model):
 
 
 class UserFollows(models.Model):
+    """Abonnement d'un utilisateur à un autre."""
+
+    # user.following : les abonnements de l'utilisateur
     user = models.ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='following',
     )
+    # user.followed_by : ses abonnés
     followed_user = models.ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -54,6 +63,8 @@ class UserFollows(models.Model):
 
 
 class UserBlocks(models.Model):
+    """Blocage d'un utilisateur par un autre."""
+
     user = models.ForeignKey(
         to=settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
