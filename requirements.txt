@@ -5,4 +5,5 @@ mccabe==0.7.0
 pillow==13.0.0
 pycodestyle==2.15.0
 pyflakes==4.1.0
+python-dotenv==1.2.4
 sqlparse==0.6.1
