@@ -10,23 +10,37 @@ from reviews.forms import ReviewForm, TicketForm
 from reviews.models import Review, Ticket
 
 
-@login_required
-def flux(request):
-    """Affiche les tickets et critiques, du plus récent au plus ancien."""
-    tickets = Ticket.objects.filter(user=request.user).annotate(
-        content_type=Value('TICKET', CharField())
+def combine_posts(tickets, reviews):
+    """Réunit tickets et critiques dans une liste triée du plus récent au plus ancien."""
+    tickets = tickets.annotate(content_type=Value('TICKET', CharField()))
+    reviews = reviews.select_related('ticket__user').annotate(
+        content_type=Value('REVIEW', CharField())
     )
-    reviews = (
-        Review.objects.filter(user=request.user)
-        .select_related('ticket__user')
-        .annotate(content_type=Value('REVIEW', CharField()))
-    )
-    posts = sorted(
+    return sorted(
         chain(tickets, reviews),
         key=lambda post: post.time_created,
         reverse=True,
     )
+
+
+@login_required
+def flux(request):
+    """Affiche le flux de l'utilisateur connecté."""
+    posts = combine_posts(
+        Ticket.objects.filter(user=request.user),
+        Review.objects.filter(user=request.user),
+    )
     return render(request, 'flux.html', {'posts': posts})
+
+
+@login_required
+def posts(request):
+    """Affiche les tickets et critiques publiés par l'utilisateur connecté."""
+    user_posts = combine_posts(
+        Ticket.objects.filter(user=request.user),
+        Review.objects.filter(user=request.user),
+    )
+    return render(request, 'reviews/posts.html', {'posts': user_posts})
 
 
 @login_required
@@ -57,7 +71,7 @@ def ticket_update(request, ticket_id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Votre ticket a été modifié.')
-            return redirect('flux')
+            return redirect('posts')
     else:
         form = TicketForm(instance=ticket)
 
@@ -75,7 +89,7 @@ def ticket_delete(request, ticket_id):
             ticket.image.delete(save=False)
         ticket.delete()
         messages.success(request, 'Votre ticket a été supprimé.')
-        return redirect('flux')
+        return redirect('posts')
 
     return render(request, 'reviews/ticket_confirm_delete.html', {'ticket': ticket})
 
@@ -116,7 +130,7 @@ def review_update(request, review_id):
         if form.is_valid():
             form.save()
             messages.success(request, 'Votre critique a été modifiée.')
-            return redirect('flux')
+            return redirect('posts')
     else:
         form = ReviewForm(instance=review)
 
@@ -132,7 +146,7 @@ def review_delete(request, review_id):
     if request.method == 'POST':
         review.delete()
         messages.success(request, 'Votre critique a été supprimée.')
-        return redirect('flux')
+        return redirect('posts')
 
     return render(request, 'reviews/review_confirm_delete.html', {'review': review})
 

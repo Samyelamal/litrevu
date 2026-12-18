@@ -23,15 +23,16 @@
         <img src="{{ ticket.image.url }}" alt="Image du ticket {{ ticket.title }}" class="post-image">
     {% endif %}
 
-    {% if actions %}
+    {% if reponse and not ticket.review_set.exists %}
         <div class="actions">
-            {% if not ticket.review_set.exists %}
-                <a href="{% url 'review_create' ticket.id %}" class="bouton">Créer une critique<span class="sr-only"> pour le ticket {{ ticket.title }}</span></a>
-            {% endif %}
-            {% if ticket.user == user %}
-                <a href="{% url 'ticket_update' ticket.id %}" class="bouton">Modifier<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
-                <a href="{% url 'ticket_delete' ticket.id %}" class="bouton">Supprimer<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
-            {% endif %}
+            <a href="{% url 'review_create' ticket.id %}" class="bouton">Créer une critique<span class="sr-only"> pour le ticket {{ ticket.title }}</span></a>
+        </div>
+    {% endif %}
+
+    {% if edition and ticket.user == user %}
+        <div class="actions">
+            <a href="{% url 'ticket_update' ticket.id %}" class="bouton">Modifier<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
+            <a href="{% url 'ticket_delete' ticket.id %}" class="bouton">Supprimer<span class="sr-only"> le ticket {{ ticket.title }}</span></a>
         </div>
     {% endif %}
 </article>

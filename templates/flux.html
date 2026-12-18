@@ -12,9 +12,9 @@
 
     {% for post in posts %}
         {% if post.content_type == 'TICKET' %}
-            {% include "reviews/snippets/ticket_snippet.html" with ticket=post actions=True %}
+            {% include "reviews/snippets/ticket_snippet.html" with ticket=post reponse=True %}
         {% elif post.content_type == 'REVIEW' %}
-            {% include "reviews/snippets/review_snippet.html" with review=post actions=True %}
+            {% include "reviews/snippets/review_snippet.html" with review=post %}
         {% endif %}
     {% empty %}
         <p class="vide">Aucune publication pour le moment.</p>

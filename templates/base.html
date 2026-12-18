@@ -17,6 +17,7 @@
                 <nav class="navigation" aria-label="Navigation principale">
                     <ul class="menu">
                         <li><a href="{% url 'flux' %}"{% if page == 'flux' %} aria-current="page"{% endif %}>Flux</a></li>
+                        <li><a href="{% url 'posts' %}"{% if page == 'posts' %} aria-current="page"{% endif %}>Posts</a></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}">
                                 {% csrf_token %}
