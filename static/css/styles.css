@@ -201,6 +201,16 @@ img {
     margin-bottom: 0.4rem;
 }
 
+.obligatoire::after {
+    content: " *";
+}
+
+.mention-obligatoire {
+    margin: -0.75rem 0 1.25rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
 .formulaire input[type="text"],
 .formulaire input[type="password"],
 .formulaire textarea {
@@ -485,5 +495,10 @@ img {
     .post-entete {
         flex-direction: column;
         gap: 0.25rem;
+    }
+
+    .suivre {
+        flex-wrap: wrap;
+        gap: 0.75rem;
     }
 }

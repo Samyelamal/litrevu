@@ -13,7 +13,7 @@
             {% endif %}
             {% include "authentication/fields.html" %}
             <div class="actions">
-                <a href="{% url 'login' %}" class="bouton">Retourner</a>
+                <a href="{% url 'login' %}" class="bouton">Retourner<span class="sr-only"> à la page de connexion</span></a>
                 <button type="submit" class="bouton">S'inscrire</button>
             </div>
         </form>

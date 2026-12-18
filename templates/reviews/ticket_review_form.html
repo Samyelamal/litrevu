@@ -4,6 +4,7 @@
 
 {% block content %}
     <h1>Créer une critique</h1>
+    <p class="mention-obligatoire">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
 
     <form method="post" enctype="multipart/form-data" novalidate class="cadre formulaire">
         {% csrf_token %}

@@ -4,6 +4,7 @@
 
 {% block content %}
     <h1>{{ page_title }}</h1>
+    <p class="mention-obligatoire">Les champs marqués d'un astérisque (*) sont obligatoires.</p>
 
     <form method="post" enctype="multipart/form-data" novalidate class="formulaire formulaire-large">
         {% csrf_token %}

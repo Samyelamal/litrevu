@@ -9,6 +9,8 @@ User = get_user_model()
 class TicketForm(forms.ModelForm):
     """Formulaire de création et de modification d'un ticket."""
 
+    required_css_class = 'obligatoire'
+
     class Meta:
         model = Ticket
         fields = ('title', 'description', 'image')
@@ -21,6 +23,8 @@ class TicketForm(forms.ModelForm):
 
 class ReviewForm(forms.ModelForm):
     """Formulaire de création et de modification d'une critique."""
+
+    required_css_class = 'obligatoire'
 
     rating = forms.TypedChoiceField(
         label='Note',
