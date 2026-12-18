@@ -118,6 +118,7 @@ class Command(BaseCommand):
     help = 'Supprime les données existantes et crée des utilisateurs, tickets et critiques de test.'
 
     def handle(self, *args, **options):
+        """Efface les données et les images, puis recrée le jeu de test."""
         tickets_dir = settings.MEDIA_ROOT / 'tickets'
         if tickets_dir.exists():
             shutil.rmtree(tickets_dir)
