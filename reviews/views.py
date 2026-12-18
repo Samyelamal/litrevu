@@ -14,6 +14,37 @@ from reviews.models import Review, Ticket, UserBlocks, UserFollows
 User = get_user_model()
 
 
+def get_blocked_user_ids(user):
+    """Renvoie les utilisateurs bloqués par l'utilisateur ou qui l'ont bloqué."""
+    blocking = UserBlocks.objects.filter(user=user).values_list('blocked_user', flat=True)
+    blocked_by = UserBlocks.objects.filter(blocked_user=user).values_list('user', flat=True)
+    return set(blocking) | set(blocked_by)
+
+
+def get_users_viewable_tickets(user):
+    """Tickets de l'utilisateur et des personnes qu'il suit, hors utilisateurs bloqués."""
+    followed_ids = user.following.values_list('followed_user', flat=True)
+    return (
+        Ticket.objects.filter(Q(user=user) | Q(user__in=followed_ids))
+        .exclude(user__in=get_blocked_user_ids(user))
+        .select_related('user')
+    )
+
+
+def get_users_viewable_reviews(user):
+    """Critiques de l'utilisateur, des personnes qu'il suit et celles reçues sur ses tickets."""
+    followed_ids = user.following.values_list('followed_user', flat=True)
+    blocked_ids = get_blocked_user_ids(user)
+    return (
+        Review.objects.filter(
+            Q(user=user) | Q(user__in=followed_ids) | Q(ticket__user=user)
+        )
+        .exclude(user__in=blocked_ids)
+        .exclude(ticket__user__in=blocked_ids)
+        .select_related('user')
+    )
+
+
 def combine_posts(tickets, reviews):
     """Réunit tickets et critiques dans une liste triée du plus récent au plus ancien."""
     tickets = tickets.annotate(content_type=Value('TICKET', CharField()))
@@ -31,8 +62,8 @@ def combine_posts(tickets, reviews):
 def flux(request):
     """Affiche le flux de l'utilisateur connecté."""
     posts = combine_posts(
-        Ticket.objects.filter(user=request.user),
-        Review.objects.filter(user=request.user),
+        get_users_viewable_tickets(request.user),
+        get_users_viewable_reviews(request.user),
     )
     return render(request, 'flux.html', {'posts': posts})
 
@@ -100,8 +131,8 @@ def ticket_delete(request, ticket_id):
 
 @login_required
 def review_create(request, ticket_id):
-    """Publie une critique en réponse à un ticket."""
-    ticket = get_object_or_404(Ticket, id=ticket_id)
+    """Publie une critique en réponse à un ticket visible dans le flux."""
+    ticket = get_object_or_404(get_users_viewable_tickets(request.user), id=ticket_id)
 
     # Un ticket ne peut recevoir qu'une seule critique.
     if ticket.review_set.exists():
