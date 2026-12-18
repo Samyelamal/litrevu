@@ -107,6 +107,37 @@ def review_create(request, ticket_id):
 
 
 @login_required
+def review_update(request, review_id):
+    """Modifie une critique appartenant à l'utilisateur connecté."""
+    review = get_object_or_404(Review, id=review_id, user=request.user)
+
+    if request.method == 'POST':
+        form = ReviewForm(request.POST, instance=review)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Votre critique a été modifiée.')
+            return redirect('flux')
+    else:
+        form = ReviewForm(instance=review)
+
+    context = {'form': form, 'ticket': review.ticket, 'page_title': 'Modifier votre critique'}
+    return render(request, 'reviews/review_form.html', context)
+
+
+@login_required
+def review_delete(request, review_id):
+    """Supprime une critique de l'utilisateur connecté après confirmation."""
+    review = get_object_or_404(Review, id=review_id, user=request.user)
+
+    if request.method == 'POST':
+        review.delete()
+        messages.success(request, 'Votre critique a été supprimée.')
+        return redirect('flux')
+
+    return render(request, 'reviews/review_confirm_delete.html', {'review': review})
+
+
+@login_required
 def ticket_and_review_create(request):
     """Crée un ticket et sa critique en une seule étape."""
     if request.method == 'POST':

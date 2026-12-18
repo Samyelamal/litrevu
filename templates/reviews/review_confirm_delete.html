@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Supprimer une critique{% endblock %}
+
+{% block content %}
+    <h1>Supprimer une critique</h1>
+
+    <div class="post">
+        <p>Voulez-vous vraiment supprimer la critique « {{ review.headline }} » ?</p>
+        <p>Le ticket « {{ review.ticket.title }} » sera conservé. Cette action est définitive.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="actions">
+                <a href="{% url 'flux' %}" class="bouton">Annuler</a>
+                <button type="submit" class="bouton">Supprimer</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

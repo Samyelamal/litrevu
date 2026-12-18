@@ -14,7 +14,7 @@
         {% if post.content_type == 'TICKET' %}
             {% include "reviews/snippets/ticket_snippet.html" with ticket=post actions=True %}
         {% elif post.content_type == 'REVIEW' %}
-            {% include "reviews/snippets/review_snippet.html" with review=post %}
+            {% include "reviews/snippets/review_snippet.html" with review=post actions=True %}
         {% endif %}
     {% empty %}
         <p class="vide">Aucune publication pour le moment.</p>

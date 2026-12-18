@@ -15,4 +15,11 @@
     {% endif %}
 
     {% include "reviews/snippets/ticket_snippet.html" with ticket=review.ticket imbrique=True actions=False %}
+
+    {% if actions and review.user == user %}
+        <div class="actions">
+            <a href="{% url 'review_update' review.id %}" class="bouton">Modifier<span class="sr-only"> la critique {{ review.headline }}</span></a>
+            <a href="{% url 'review_delete' review.id %}" class="bouton">Supprimer<span class="sr-only"> la critique {{ review.headline }}</span></a>
+        </div>
+    {% endif %}
 </article>

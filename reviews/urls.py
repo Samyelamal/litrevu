@@ -9,4 +9,6 @@ urlpatterns = [
     path('tickets/<int:ticket_id>/delete/', views.ticket_delete, name='ticket_delete'),
     path('tickets/<int:ticket_id>/review/', views.review_create, name='review_create'),
     path('reviews/create/', views.ticket_and_review_create, name='ticket_and_review_create'),
+    path('reviews/<int:review_id>/update/', views.review_update, name='review_update'),
+    path('reviews/<int:review_id>/delete/', views.review_delete, name='review_delete'),
 ]
