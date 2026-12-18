@@ -1,6 +1,9 @@
 from django import forms
+from django.contrib.auth import get_user_model
 
-from reviews.models import Review, Ticket
+from reviews.models import Review, Ticket, UserFollows
+
+User = get_user_model()
 
 
 class TicketForm(forms.ModelForm):
@@ -33,3 +36,30 @@ class ReviewForm(forms.ModelForm):
             'headline': 'Titre',
             'body': 'Commentaire',
         }
+
+
+class FollowForm(forms.Form):
+    """Formulaire pour suivre un utilisateur à partir de son nom."""
+
+    username = forms.CharField(label="Nom d'utilisateur", max_length=150)
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.followed_user = None
+        self.fields['username'].widget.attrs['placeholder'] = "Nom d'utilisateur"
+
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        try:
+            followed_user = User.objects.get(username=username)
+        except User.DoesNotExist:
+            raise forms.ValidationError(f"L'utilisateur « {username} » n'existe pas.")
+
+        if followed_user == self.user:
+            raise forms.ValidationError('Vous ne pouvez pas vous suivre vous-même.')
+        if UserFollows.objects.filter(user=self.user, followed_user=followed_user).exists():
+            raise forms.ValidationError(f'Vous suivez déjà {username}.')
+
+        self.followed_user = followed_user
+        return username

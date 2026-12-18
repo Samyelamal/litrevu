@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Abonnements{% endblock %}
+
+{% block content %}
+    <h1 class="sr-only">Abonnements</h1>
+
+    <section class="abonnements" aria-labelledby="titre-suivre">
+        <h2 id="titre-suivre">Suivre d'autres utilisateurs</h2>
+        <form method="post" novalidate class="suivre">
+            {% csrf_token %}
+            <label for="{{ form.username.id_for_label }}" class="sr-only">{{ form.username.label }}</label>
+            {{ form.username }}
+            <button type="submit" class="bouton">Envoyer</button>
+        </form>
+        {% if form.username.errors %}
+            <div class="erreur" role="alert">{{ form.username.errors }}</div>
+        {% endif %}
+    </section>
+
+    <section class="abonnements" aria-labelledby="titre-abonnements">
+        <h2 id="titre-abonnements">Abonnements</h2>
+        <ul class="liste-utilisateurs">
+            {% for follow in following %}
+                <li>
+                    <span>{{ follow.followed_user.username }}</span>
+                    <form method="post" action="{% url 'unfollow' follow.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="bouton-lien">Désabonner<span class="sr-only"> de {{ follow.followed_user.username }}</span></button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="liste-vide">Vous ne suivez personne pour le moment.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="abonnements" aria-labelledby="titre-abonnes">
+        <h2 id="titre-abonnes">Abonnés</h2>
+        <ul class="liste-utilisateurs">
+            {% for follow in followers %}
+                <li><span>{{ follow.user.username }}</span></li>
+            {% empty %}
+                <li class="liste-vide">Personne ne vous suit pour le moment.</li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

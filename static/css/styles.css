@@ -400,6 +400,68 @@ img {
     padding: 0 1rem 1rem;
 }
 
+/* Abonnements */
+
+.abonnements {
+    max-width: 780px;
+    margin: 0 auto 2.5rem;
+}
+
+.abonnements h2 {
+    margin: 1.5rem 0 1rem;
+    text-align: center;
+}
+
+.suivre {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+}
+
+.suivre input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font: inherit;
+    border: 1px solid #000;
+}
+
+.suivre input::placeholder {
+    color: #595959;
+    text-align: center;
+}
+
+.liste-utilisateurs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid #000;
+}
+
+.liste-utilisateurs li {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+}
+
+.liste-utilisateurs li + li {
+    border-top: 1px solid #000;
+}
+
+.liste-utilisateurs span,
+.liste-vide {
+    padding: 0.4rem 0.5rem;
+}
+
+.liste-utilisateurs form {
+    display: flex;
+    border-left: 1px solid #000;
+}
+
+.liste-utilisateurs .bouton-lien {
+    padding: 0.4rem 0.5rem;
+}
+
 /* Petits écrans */
 
 @media (max-width: 700px) {

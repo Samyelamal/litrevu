@@ -5,6 +5,8 @@ from reviews import views
 urlpatterns = [
     path('flux/', views.flux, name='flux'),
     path('posts/', views.posts, name='posts'),
+    path('subscriptions/', views.subscriptions, name='subscriptions'),
+    path('subscriptions/<int:follow_id>/delete/', views.unfollow, name='unfollow'),
     path('tickets/create/', views.ticket_create, name='ticket_create'),
     path('tickets/<int:ticket_id>/update/', views.ticket_update, name='ticket_update'),
     path('tickets/<int:ticket_id>/delete/', views.ticket_delete, name='ticket_delete'),

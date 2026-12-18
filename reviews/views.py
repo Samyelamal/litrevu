@@ -5,9 +5,10 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import CharField, Value
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-from reviews.forms import ReviewForm, TicketForm
-from reviews.models import Review, Ticket
+from reviews.forms import FollowForm, ReviewForm, TicketForm
+from reviews.models import Review, Ticket, UserFollows
 
 
 def combine_posts(tickets, reviews):
@@ -177,3 +178,35 @@ def ticket_and_review_create(request):
 
     context = {'ticket_form': ticket_form, 'review_form': review_form}
     return render(request, 'reviews/ticket_review_form.html', context)
+
+
+@login_required
+def subscriptions(request):
+    """Affiche les abonnements et abonnés, et permet de suivre un utilisateur."""
+    if request.method == 'POST':
+        form = FollowForm(request.POST, user=request.user)
+        if form.is_valid():
+            UserFollows.objects.create(user=request.user, followed_user=form.followed_user)
+            messages.success(request, f'Vous suivez maintenant {form.followed_user.username}.')
+            return redirect('subscriptions')
+    else:
+        form = FollowForm(user=request.user)
+
+    following = (
+        request.user.following.select_related('followed_user')
+        .order_by('followed_user__username')
+    )
+    followers = request.user.followed_by.select_related('user').order_by('user__username')
+    context = {'form': form, 'following': following, 'followers': followers}
+    return render(request, 'reviews/subscriptions.html', context)
+
+
+@login_required
+@require_POST
+def unfollow(request, follow_id):
+    """Arrête de suivre un utilisateur."""
+    follow = get_object_or_404(UserFollows, id=follow_id, user=request.user)
+    username = follow.followed_user.username
+    follow.delete()
+    messages.success(request, f'Vous ne suivez plus {username}.')
+    return redirect('subscriptions')
