@@ -1,14 +1,17 @@
 from itertools import chain
 
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import CharField, Value
+from django.db.models import CharField, Q, Value
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from reviews.forms import FollowForm, ReviewForm, TicketForm
-from reviews.models import Review, Ticket, UserFollows
+from reviews.models import Review, Ticket, UserBlocks, UserFollows
+
+User = get_user_model()
 
 
 def combine_posts(tickets, reviews):
@@ -197,7 +200,16 @@ def subscriptions(request):
         .order_by('followed_user__username')
     )
     followers = request.user.followed_by.select_related('user').order_by('user__username')
-    context = {'form': form, 'following': following, 'followers': followers}
+    blocked = (
+        request.user.blocking.select_related('blocked_user')
+        .order_by('blocked_user__username')
+    )
+    context = {
+        'form': form,
+        'following': following,
+        'followers': followers,
+        'blocked': blocked,
+    }
     return render(request, 'reviews/subscriptions.html', context)
 
 
@@ -209,4 +221,34 @@ def unfollow(request, follow_id):
     username = follow.followed_user.username
     follow.delete()
     messages.success(request, f'Vous ne suivez plus {username}.')
+    return redirect('subscriptions')
+
+
+@login_required
+@require_POST
+def block_user(request, user_id):
+    """Bloque un utilisateur et supprime les abonnements dans les deux sens."""
+    blocked_user = get_object_or_404(User, id=user_id)
+    if blocked_user == request.user:
+        messages.error(request, 'Vous ne pouvez pas vous bloquer vous-même.')
+        return redirect('subscriptions')
+
+    with transaction.atomic():
+        UserBlocks.objects.get_or_create(user=request.user, blocked_user=blocked_user)
+        UserFollows.objects.filter(
+            Q(user=request.user, followed_user=blocked_user)
+            | Q(user=blocked_user, followed_user=request.user)
+        ).delete()
+    messages.success(request, f'{blocked_user.username} est bloqué.')
+    return redirect('subscriptions')
+
+
+@login_required
+@require_POST
+def unblock_user(request, block_id):
+    """Débloque un utilisateur."""
+    block = get_object_or_404(UserBlocks, id=block_id, user=request.user)
+    username = block.blocked_user.username
+    block.delete()
+    messages.success(request, f'{username} est débloqué.')
     return redirect('subscriptions')

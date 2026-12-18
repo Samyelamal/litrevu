@@ -39,9 +39,32 @@
         <h2 id="titre-abonnes">Abonnés</h2>
         <ul class="liste-utilisateurs">
             {% for follow in followers %}
-                <li><span>{{ follow.user.username }}</span></li>
+                <li>
+                    <span>{{ follow.user.username }}</span>
+                    <form method="post" action="{% url 'block_user' follow.user.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="bouton-lien">Bloquer<span class="sr-only"> {{ follow.user.username }}</span></button>
+                    </form>
+                </li>
             {% empty %}
                 <li class="liste-vide">Personne ne vous suit pour le moment.</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="abonnements" aria-labelledby="titre-bloques">
+        <h2 id="titre-bloques">Utilisateurs bloqués</h2>
+        <ul class="liste-utilisateurs">
+            {% for block in blocked %}
+                <li>
+                    <span>{{ block.blocked_user.username }}</span>
+                    <form method="post" action="{% url 'unblock_user' block.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="bouton-lien">Débloquer<span class="sr-only"> {{ block.blocked_user.username }}</span></button>
+                    </form>
+                </li>
+            {% empty %}
+                <li class="liste-vide">Vous n'avez bloqué personne.</li>
             {% endfor %}
         </ul>
     </section>

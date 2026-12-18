@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 
-from reviews.models import Review, Ticket, UserFollows
+from reviews.models import Review, Ticket, UserBlocks, UserFollows
 
 User = get_user_model()
 
@@ -58,6 +58,10 @@ class FollowForm(forms.Form):
 
         if followed_user == self.user:
             raise forms.ValidationError('Vous ne pouvez pas vous suivre vous-même.')
+        if UserBlocks.objects.filter(user=self.user, blocked_user=followed_user).exists():
+            raise forms.ValidationError(f'Vous avez bloqué {username}. Débloquez-le pour le suivre.')
+        if UserBlocks.objects.filter(user=followed_user, blocked_user=self.user).exists():
+            raise forms.ValidationError(f'Vous ne pouvez pas suivre {username}.')
         if UserFollows.objects.filter(user=self.user, followed_user=followed_user).exists():
             raise forms.ValidationError(f'Vous suivez déjà {username}.')
 
