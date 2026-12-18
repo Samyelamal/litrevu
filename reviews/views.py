@@ -2,6 +2,7 @@ from itertools import chain
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.db.models import CharField, Value
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -103,3 +104,31 @@ def review_create(request, ticket_id):
 
     context = {'form': form, 'ticket': ticket, 'page_title': 'Créer une critique'}
     return render(request, 'reviews/review_form.html', context)
+
+
+@login_required
+def ticket_and_review_create(request):
+    """Crée un ticket et sa critique en une seule étape."""
+    if request.method == 'POST':
+        ticket_form = TicketForm(request.POST, request.FILES)
+        review_form = ReviewForm(request.POST)
+        # Les deux formulaires sont validés pour afficher toutes les erreurs.
+        ticket_valid = ticket_form.is_valid()
+        review_valid = review_form.is_valid()
+        if ticket_valid and review_valid:
+            with transaction.atomic():
+                ticket = ticket_form.save(commit=False)
+                ticket.user = request.user
+                ticket.save()
+                review = review_form.save(commit=False)
+                review.ticket = ticket
+                review.user = request.user
+                review.save()
+            messages.success(request, 'Votre critique a été publiée.')
+            return redirect('flux')
+    else:
+        ticket_form = TicketForm()
+        review_form = ReviewForm()
+
+    context = {'ticket_form': ticket_form, 'review_form': review_form}
+    return render(request, 'reviews/ticket_review_form.html', context)

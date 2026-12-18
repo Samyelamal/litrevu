@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Créer une critique{% endblock %}
+
+{% block content %}
+    <h1>Créer une critique</h1>
+
+    <form method="post" enctype="multipart/form-data" novalidate class="cadre formulaire">
+        {% csrf_token %}
+        <fieldset class="cadre-partie">
+            <legend class="cadre-titre">Livre / Article</legend>
+            {{ ticket_form.as_div }}
+        </fieldset>
+
+        <fieldset class="cadre-partie">
+            <legend class="cadre-titre">Critique</legend>
+            {{ review_form.as_div }}
+        </fieldset>
+
+        <div class="actions cadre-actions">
+            <button type="submit" class="bouton">Envoyer</button>
+        </div>
+    </form>
+{% endblock %}
